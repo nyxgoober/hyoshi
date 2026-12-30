@@ -26,12 +26,24 @@ jobs:
           bash sync.sh
           python core/tools/patch_upstream.py
           PYTHONPATH=flutter/android_overlay python -c 'import patch_unitypy; patch_unitypy.patch("samsung/wheels")'
-      - run: gradle assembleRelease
+      - name: Decode release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE }}
+        run: echo "$KEYSTORE_BASE64" | base64 -d > "${{ github.workspace }}/release.keystore"
+      - name: Build signed release APK
+        run: gradle assembleRelease
         working-directory: samsung
         env:
           GH_USERNAME: ${{ github.repository_owner }}
           GH_ACCESS_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
+          KEYSTORE_PATH: ${{ github.workspace }}/release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      - name: Clean up keystore
+        if: always()
+        run: rm -f "${{ github.workspace }}/release.keystore"
       - uses: actions/upload-artifact@v7
         with:
           name: hyoshi-oneui
-          path: samsung/app/build/outputs/apk/debug/*.apk
+          path: samsung/app/build/outputs/apk/*/*.apk

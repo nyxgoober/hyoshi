@@ -36,6 +36,25 @@ android {
         targetCompatibility = JavaVersion.VERSION_24
     }
     packaging { jniLibs { useLegacyPackaging = true } }
+    // Same release keystore as the Flutter app (release.yml); unsigned when env vars are absent.
+    val keystorePath = System.getenv("KEYSTORE_PATH")
+    signingConfigs {
+        if (keystorePath != null) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        if (keystorePath != null) {
+            getByName("release") {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
+    }
     sourceSets["main"].apply {
         jniLibs.srcDir(repo.resolve("flutter/android_overlay/jniLibs"))
         res.srcDir(repo.resolve("flutter/android_overlay/res"))
