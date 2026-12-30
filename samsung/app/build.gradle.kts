@@ -81,7 +81,7 @@ chaquopy {
 
 tasks.configureEach {
     if (name != "stagePython" && name.endsWith("PythonSources")) dependsOn(stagePython)
-    if (name != "stageAssets" && (name.endsWith("Assets") || name.contains("Lint"))) dependsOn(stageAssets)
+    if (name != "stageAssets" && (name.endsWith("Assets") || name.contains("lint", ignoreCase = true))) dependsOn(stageAssets)
 }
 
 // SESL replaces these AndroidX and Material artifacts; both on the classpath means duplicate classes.
