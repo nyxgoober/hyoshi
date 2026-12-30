@@ -3,14 +3,46 @@
     android:id="@+id/toolbar"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    app:expandable="true"
+    app:expanded="true"
+    app:showNavButtonAsBack="false"
+    app:subtitle="Chart builder"
     app:title="Hyoshi">
+
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:scrollbars="none"
+        app:layout_location="main_content">
+
         <LinearLayout
             android:id="@+id/list"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
+            android:orientation="vertical"
+            android:paddingHorizontal="10dp" />
     </androidx.core.widget.NestedScrollView>
+
+    <dev.oneuiproject.oneui.widget.BottomTabLayout
+        android:id="@+id/bottom_tabs"
+        style="@style/OneUI.FloatingTabLayoutStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center|bottom"
+        app:layout_location="bottom_floating"
+        app:menu="@menu/bottom_tabs" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/search_fab"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="10dp"
+        android:contentDescription="Search"
+        app:layout_location="root_bounded"
+        app:srcCompat="@drawable/ic_search"
+        app:tint="?attr/colorControlNormal" />
 </dev.oneuiproject.oneui.layout.ToolbarLayout>
