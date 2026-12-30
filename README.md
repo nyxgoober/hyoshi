@@ -2,6 +2,9 @@
 > [!IMPORTANT]
 > This project is not maintained by YumYummity or prodeode. Suggestions, bugs or issues should be submitted to THIS repository instead of GridlessSekai6.
 
+> [!TIP]
+> You're on the `samsung` branch. This is an experimental feature aimed to provide a more native experience for Samsung users with a One UI-like interface.
+
 A fork of the upstream desktop app for packaging custom charts for [GridlessSekai6](https://github.com/UnknownSekai/GridlessSekai6). You fill in the metadata and assets, then the app produces either a project `.zip` or a compiled
 `.chart.gs6` file the game loads.
 
