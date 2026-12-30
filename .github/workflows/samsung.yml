@@ -26,7 +26,7 @@ jobs:
           bash sync.sh
           python core/tools/patch_upstream.py
           PYTHONPATH=flutter/android_overlay python -c 'import patch_unitypy; patch_unitypy.patch("samsung/wheels")'
-      - run: gradle assembleDebug
+      - run: gradle assembleRelease
         working-directory: samsung
         env:
           GH_USERNAME: ${{ github.repository_owner }}
