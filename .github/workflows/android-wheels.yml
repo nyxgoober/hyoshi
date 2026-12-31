@@ -136,9 +136,8 @@ jobs:
           # One run per SDK, because CMake needs to be told which one to use.
           for sdk in iphoneos iphonesimulator; do
             SDKROOT="$(xcrun --sdk "$sdk" --show-sdk-path)"
-            export SDKROOT
-            export CMAKE_ARGS="-DCMAKE_OSX_SYSROOT=${SDKROOT} -DCMAKE_OSX_DEPLOYMENT_TARGET=${IOS_TARGET} -DPython_EXECUTABLE=${PYTHON_EXE} -DPython3_EXECUTABLE=${PYTHON_EXE} -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH"
-            CIBW_ENVIRONMENT="IPHONEOS_DEPLOYMENT_TARGET=${IOS_TARGET}" \
+            CMAKE_ARGS="-DCMAKE_OSX_SYSROOT=${SDKROOT} -DCMAKE_OSX_DEPLOYMENT_TARGET=${IOS_TARGET} -DPython_EXECUTABLE=${PYTHON_EXE} -DPython3_EXECUTABLE=${PYTHON_EXE} -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH"
+            CIBW_ENVIRONMENT="$(printf 'IPHONEOS_DEPLOYMENT_TARGET=%s CFLAGS=-miphoneos-version-min=%s CXXFLAGS=-miphoneos-version-min=%s CMAKE_ARGS="%s"' "$IOS_TARGET" "$IOS_TARGET" "$IOS_TARGET" "$CMAKE_ARGS")" \
               cibuildwheel --platform ios --archs "arm64_${sdk}" --output-dir wheelhouse sdist/*.tar.gz
           done
           # serious_python asks pip for iOS 15.0 wheels, so relabel the 16.3 ones.
