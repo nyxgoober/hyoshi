@@ -153,3 +153,82 @@ jobs:
           name: hyoshi-flutter-${{ matrix.platform }}-${{ github.run_number }}
           path: artifacts/
           if-no-files-found: error
+
+  # Unsigned IPA for sideloading (AltStore, SideStore and the like sign it on install).
+  ios:
+    name: ios
+    needs: wheels
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    env:
+      SERIOUS_PYTHON_VERSION: "3.13"
+      SERIOUS_PYTHON_BUNDLE_ID: us.crafties.hyoshi
+      SERIOUS_PYTHON_SITE_PACKAGES: ${{ github.workspace }}/flutter/build/site-packages
+      SERIOUS_PYTHON_APP: ${{ github.workspace }}/flutter/build/ios-app
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Download iOS wheels
+        uses: actions/download-artifact@v7
+        with:
+          pattern: "{ios-wheels-*,wheels-tpk_ar}"
+          path: ios-wheels
+          merge-multiple: true
+
+      - name: Pull and patch upstream
+        run: |
+          bash sync.sh
+          python core/tools/patch_upstream.py
+
+      - name: Generate the iOS project
+        working-directory: flutter
+        run: |
+          flutter create --platforms=ios --org us.crafties --project-name hyoshi .
+          flutter pub get
+          for key in UIFileSharingEnabled LSSupportsOpeningDocumentsInPlace; do
+            /usr/libexec/PlistBuddy -c "Add :$key bool true" ios/Runner/Info.plist
+          done
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*/IPHONEOS_DEPLOYMENT_TARGET = 15.0/' ios/Runner.xcodeproj/project.pbxproj
+          flutter build ios --config-only --no-codesign
+          if [ -f ios/Podfile ]; then
+            sed -i '' "s/^# *platform :ios.*/platform :ios, '15.0'/" ios/Podfile
+          fi
+
+      - name: Package Python
+        working-directory: flutter
+        env:
+          PIP_FIND_LINKS: ${{ github.workspace }}/ios-wheels
+        run: |
+          tool/stage_ios.sh
+          dart run serious_python:main package build/ios-python -p iOS -r -r -r ../core/requirements/ios.txt
+
+      - name: Build release (ios)
+        working-directory: flutter
+        run: flutter build ios --release --no-codesign
+
+      - name: Make the IPA
+        run: |
+          mkdir -p artifacts/Payload
+          cp -R flutter/build/ios/iphoneos/Runner.app artifacts/Payload/
+          (cd artifacts && zip -qry "hyoshi-ios-unsigned-${{ github.run_number }}.ipa" Payload && rm -rf Payload)
+
+      - name: Upload build
+        uses: actions/upload-artifact@v7
+        with:
+          name: hyoshi-flutter-ios-${{ github.run_number }}
+          path: artifacts/
+          if-no-files-found: error

@@ -1,0 +1,6 @@
+# Pillow comes from PyPI. The other native packages come from the ios-wheels-* artifacts.
+Pillow
+# Keep in step with android.txt.
+UnityPy==1.25.4
+rg-converters>=3.0.0
+cricodecs>=1.2.0

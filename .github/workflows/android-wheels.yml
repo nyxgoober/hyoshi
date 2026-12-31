@@ -1,6 +1,7 @@
-name: Android wheels
+name: Mobile wheels
 
-# Builds the native Python packages for Android (CPython 3.13, arm64) from their PyPI sdists,
+# Builds the native Python packages for Android and iOS (CPython 3.13, arm64) from PyPI sdists.
+# The Android ones are
 # which is what Chaquopy installs into the app. Nothing here is specific to Hyoshi's UI:
 # build.yml and release.yml call this and feed the artifacts to the Gradle build.
 #
@@ -13,10 +14,13 @@ on:
 
 jobs:
   wheels:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.platform == 'ios' && 'macos-latest' || 'ubuntu-latest' }}
+    # build.yml needs this workflow, so an iOS failure must not block the Android app.
+    continue-on-error: ${{ matrix.platform == 'ios' }}
     strategy:
       fail-fast: false
       matrix:
+        platform: [android, ios]
         pkg:
           - cricodecs
           - rg-converters
@@ -57,7 +61,7 @@ jobs:
         env:
           PKG: "${{ matrix.pkg }}${{ matrix.version && format('=={0}', matrix.version) || '' }}"
 
-      - name: Patch sdist for Android (cricodecs, rg-converters)
+      - name: Patch sdist for mobile (cricodecs, rg-converters)
         if: matrix.pkg == 'cricodecs' || matrix.pkg == 'rg-converters'
         run: |
           python - <<'PY'
@@ -106,6 +110,7 @@ jobs:
           PKG: "${{ matrix.pkg }}"
 
       - name: cibuildwheel (Android, CPython 3.13)
+        if: matrix.platform == 'android'
         run: |
           pip install "cibuildwheel>=3.1"
           cibuildwheel --platform android --archs arm64_v8a --output-dir wheelhouse sdist/*.tar.gz
@@ -114,10 +119,24 @@ jobs:
           CIBW_AUDIT_COMMAND: ""
           CIBW_ENVIRONMENT: ${{ matrix.pkg == 'cricodecs' && 'ANDROID_API_LEVEL=28' || '' }}
 
+      - name: cibuildwheel (iOS, CPython 3.13)
+        if: matrix.platform == 'ios'
+        run: |
+          pip install "cibuildwheel>=3.1"
+          cibuildwheel --platform ios --archs arm64_iphoneos,arm64_iphonesimulator --output-dir wheelhouse sdist/*.tar.gz
+        env:
+          CIBW_BUILD: "cp313-ios_*"
+          CIBW_ENVIRONMENT: "IPHONEOS_DEPLOYMENT_TARGET=15.0"
+
+      # Android does this later, in apply.py. iOS has no such step, so do it here.
+      - name: Drop UnityPy's fmod_toolkit requirement (iOS)
+        if: matrix.platform == 'ios' && matrix.pkg == 'UnityPy'
+        run: python flutter/android_overlay/patch_unitypy.py wheelhouse
+
       - name: Upload wheel artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: "wheels-${{ matrix.pkg }}"
+          name: "${{ matrix.platform == 'ios' && 'ios-' || '' }}wheels-${{ matrix.pkg }}"
           path: wheelhouse/*.whl
           if-no-files-found: error
 

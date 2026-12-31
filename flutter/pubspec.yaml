@@ -21,6 +21,10 @@ dependencies:
   shared_preferences: ^2.5.3
   # Opens the release page from "Check for updates".
   url_launcher: ^6.3.1
+  # iOS only: embedded CPython and in-process FFmpeg.
+  serious_python: ^6.2.0
+  ffmpeg_kit_flutter_new: ^6.0.1
+  path_provider: ^2.1.5
 
 dev_dependencies:
   flutter_test:

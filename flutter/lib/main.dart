@@ -1,8 +1,13 @@
 import 'package:flutter/foundation.dart'
-    show LicenseEntryWithLineBreaks, LicenseRegistry;
+    show
+        LicenseEntryWithLineBreaks,
+        LicenseRegistry,
+        TargetPlatform,
+        defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'app/app_controller.dart';
 import 'app/app_settings.dart';
@@ -10,6 +15,7 @@ import 'app/hyoshi_app.dart';
 import 'app/python_licenses.dart';
 import 'bridge/bridge_client.dart';
 import 'bridge/channel_host.dart';
+import 'bridge/ios_bridge_client.dart';
 import 'bridge/output_sink.dart';
 import 'bridge/stdio_bridge_client.dart';
 
@@ -65,6 +71,10 @@ Future<void> main() async {
       case BackendKind.desktop:
         bridge = StdioBridgeClient();
         output = DirectoryOutputSink();
+      case BackendKind.mobile when defaultTargetPlatform == TargetPlatform.iOS:
+        bridge = IosBridgeClient();
+        final documents = await getApplicationDocumentsDirectory();
+        output = DirectoryOutputSink(environment: {'HOME': documents.path});
       case BackendKind.mobile:
         final host = ChannelHost();
         bridge = host;
