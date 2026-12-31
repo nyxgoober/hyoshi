@@ -158,13 +158,10 @@ jobs:
   ios:
     name: ios
     needs: wheels
-    runs-on: macos-latest
+    runs-on: [self-hosted, macOS]
     permissions:
       contents: read
     env:
-      CIBW_BUILD: "cp313-ios_*"
-      CIBW_XBUILD_TOOLS: "cmake ninja"
-      CIBW_ENVIRONMENT: "IPHONEOS_DEPLOYMENT_TARGET=15.0"
       SERIOUS_PYTHON_VERSION: "3.13"
       SERIOUS_PYTHON_BUNDLE_ID: us.crafties.hyoshi
       SERIOUS_PYTHON_SITE_PACKAGES: ${{ github.workspace }}/flutter/build/site-packages
@@ -184,6 +181,9 @@ jobs:
         with:
           channel: stable
           cache: true
+
+      - name: Add MacPorts to PATH
+        run: echo "/opt/local/bin" >> "$GITHUB_PATH"
 
       - name: Download iOS wheels
         uses: actions/download-artifact@v7
