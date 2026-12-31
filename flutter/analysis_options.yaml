@@ -3,3 +3,6 @@ include: package:flutter_lints/flutter.yaml
 analyzer:
   exclude:
     - "**/*.g.dart"
+    # Need packages that only the iOS build adds.
+    - lib/ios/**
+    - lib/main_ios.dart

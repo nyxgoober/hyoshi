@@ -6,7 +6,7 @@ import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:serious_python/serious_python.dart';
 
-import 'bridge_types.dart';
+import '../bridge/bridge_types.dart';
 
 /// iOS: Python runs in-process (serious_python) and connects back over a
 /// loopback socket (`core/hyoshi/ios.py`). Same JSON lines as desktop, plus

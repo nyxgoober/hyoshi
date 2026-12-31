@@ -162,6 +162,9 @@ jobs:
     permissions:
       contents: read
     env:
+      CIBW_BUILD: "cp313-ios_*"
+      CIBW_XBUILD_TOOLS: "cmake ninja"
+      CIBW_ENVIRONMENT: "IPHONEOS_DEPLOYMENT_TARGET=15.0"
       SERIOUS_PYTHON_VERSION: "3.13"
       SERIOUS_PYTHON_BUNDLE_ID: us.crafties.hyoshi
       SERIOUS_PYTHON_SITE_PACKAGES: ${{ github.workspace }}/flutter/build/site-packages
@@ -198,12 +201,13 @@ jobs:
         working-directory: flutter
         run: |
           flutter create --platforms=ios --org us.crafties --project-name hyoshi .
-          flutter pub get
+          # Added here only: in pubspec.yaml they would be built into every platform.
+          flutter pub add serious_python:^6.2.0 ffmpeg_kit_flutter_new:^6.0.1 path_provider:^2.1.5
           for key in UIFileSharingEnabled LSSupportsOpeningDocumentsInPlace; do
             /usr/libexec/PlistBuddy -c "Add :$key bool true" ios/Runner/Info.plist
           done
           sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*/IPHONEOS_DEPLOYMENT_TARGET = 15.0/' ios/Runner.xcodeproj/project.pbxproj
-          flutter build ios --config-only --no-codesign
+          flutter build ios --config-only --no-codesign -t lib/main_ios.dart
           if [ -f ios/Podfile ]; then
             sed -i '' "s/^# *platform :ios.*/platform :ios, '15.0'/" ios/Podfile
           fi
@@ -213,12 +217,12 @@ jobs:
         env:
           PIP_FIND_LINKS: ${{ github.workspace }}/ios-wheels
         run: |
-          tool/stage_ios.sh
+          bash tool/stage_ios.sh
           dart run serious_python:main package build/ios-python -p iOS -r -r -r ../core/requirements/ios.txt
 
       - name: Build release (ios)
         working-directory: flutter
-        run: flutter build ios --release --no-codesign
+        run: flutter build ios --release --no-codesign -t lib/main_ios.dart
 
       - name: Make the IPA
         run: |

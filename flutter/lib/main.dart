@@ -1,13 +1,8 @@
 import 'package:flutter/foundation.dart'
-    show
-        LicenseEntryWithLineBreaks,
-        LicenseRegistry,
-        TargetPlatform,
-        defaultTargetPlatform;
+    show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path_provider/path_provider.dart';
 
 import 'app/app_controller.dart';
 import 'app/app_settings.dart';
@@ -15,11 +10,15 @@ import 'app/hyoshi_app.dart';
 import 'app/python_licenses.dart';
 import 'bridge/bridge_client.dart';
 import 'bridge/channel_host.dart';
-import 'bridge/ios_bridge_client.dart';
 import 'bridge/output_sink.dart';
 import 'bridge/stdio_bridge_client.dart';
 
-Future<void> main() async {
+Future<void> main() => runHyoshi();
+
+/// `main_ios.dart` passes [mobileBackend]; its packages exist only in iOS builds.
+Future<void> runHyoshi({
+  Future<(BridgeClient, OutputSink)> Function()? mobileBackend,
+}) async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   await LiquidGlassWidgets.initialize();
@@ -71,10 +70,8 @@ Future<void> main() async {
       case BackendKind.desktop:
         bridge = StdioBridgeClient();
         output = DirectoryOutputSink();
-      case BackendKind.mobile when defaultTargetPlatform == TargetPlatform.iOS:
-        bridge = IosBridgeClient();
-        final documents = await getApplicationDocumentsDirectory();
-        output = DirectoryOutputSink(environment: {'HOME': documents.path});
+      case BackendKind.mobile when mobileBackend != null:
+        (bridge, output) = await mobileBackend();
       case BackendKind.mobile:
         final host = ChannelHost();
         bridge = host;
