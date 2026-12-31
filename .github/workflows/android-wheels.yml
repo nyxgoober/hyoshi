@@ -136,8 +136,9 @@ jobs:
           # One run per SDK, because CMake needs to be told which one to use.
           for sdk in iphoneos iphonesimulator; do
             SDKROOT="$(xcrun --sdk "$sdk" --show-sdk-path)"
-            CMAKE_ARGS="-DCMAKE_OSX_SYSROOT=${SDKROOT} -DCMAKE_OSX_DEPLOYMENT_TARGET=${IOS_TARGET} -DPython_EXECUTABLE=${PYTHON_EXE} -DPython3_EXECUTABLE=${PYTHON_EXE} -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH"
-            CIBW_ENVIRONMENT="IPHONEOS_DEPLOYMENT_TARGET=${IOS_TARGET} CMAKE_ARGS=\"${CMAKE_ARGS}\"" \
+            export SDKROOT
+            export CMAKE_ARGS="-DCMAKE_OSX_SYSROOT=${SDKROOT} -DCMAKE_OSX_DEPLOYMENT_TARGET=${IOS_TARGET} -DPython_EXECUTABLE=${PYTHON_EXE} -DPython3_EXECUTABLE=${PYTHON_EXE} -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH"
+            CIBW_ENVIRONMENT="IPHONEOS_DEPLOYMENT_TARGET=${IOS_TARGET}" \
               cibuildwheel --platform ios --archs "arm64_${sdk}" --output-dir wheelhouse sdist/*.tar.gz
           done
           # serious_python asks pip for iOS 15.0 wheels, so relabel the 16.3 ones.
@@ -146,7 +147,11 @@ jobs:
             for sdk in iphoneos iphonesimulator; do
               matches=(wheelhouse/*ios_16_3_arm64_${sdk}.whl)
               if [ ! -e "${matches[0]}" ]; then
-                echo "Expected an ios_16_3 arm64_${sdk} wheel to retag; found:" >&2
+                # Fall back if cibuildwheel tagged with a different min version.
+                matches=(wheelhouse/*ios_*_arm64_${sdk}.whl)
+              fi
+              if [ ! -e "${matches[0]}" ]; then
+                echo "Expected an arm64_${sdk} wheel to retag; found:" >&2
                 ls -1 wheelhouse/ >&2 || true
                 exit 1
               fi
