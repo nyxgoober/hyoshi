@@ -19,7 +19,7 @@ on:
 
 jobs:
   wheels:
-    name: Android wheels
+    name: Mobile wheels
     uses: ./.github/workflows/android-wheels.yml
 
   android:
