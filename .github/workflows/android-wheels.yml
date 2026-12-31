@@ -132,16 +132,25 @@ jobs:
         if: matrix.platform == 'ios'
         run: |
           pip install "cibuildwheel>=3.1" wheel
+          PYTHON_EXE="$(python3 -c 'import sys; print(sys.executable)')"
           # One run per SDK, because CMake needs to be told which one to use.
           for sdk in iphoneos iphonesimulator; do
-            CIBW_ENVIRONMENT="IPHONEOS_DEPLOYMENT_TARGET=$IOS_TARGET CMAKE_ARGS='-DCMAKE_SYSTEM_NAME=iOS -DCMAKE_SYSTEM_PROCESSOR=arm64 -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_SYSROOT=$sdk -DCMAKE_OSX_DEPLOYMENT_TARGET=$IOS_TARGET -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH'" \
-              cibuildwheel --platform ios --archs "arm64_$sdk" --output-dir wheelhouse sdist/*.tar.gz
+            SDKROOT="$(xcrun --sdk "$sdk" --show-sdk-path)"
+            CMAKE_ARGS="-DCMAKE_OSX_SYSROOT=${SDKROOT} -DCMAKE_OSX_DEPLOYMENT_TARGET=${IOS_TARGET} -DPython_EXECUTABLE=${PYTHON_EXE} -DPython3_EXECUTABLE=${PYTHON_EXE} -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH"
+            CIBW_ENVIRONMENT="IPHONEOS_DEPLOYMENT_TARGET=${IOS_TARGET} CMAKE_ARGS='${CMAKE_ARGS}'" \
+              cibuildwheel --platform ios --archs "arm64_${sdk}" --output-dir wheelhouse sdist/*.tar.gz
           done
           # serious_python asks pip for iOS 15.0 wheels, so relabel the 16.3 ones.
           # Safe only because the app itself requires iOS 16.3 (see build.yml).
           if [ "$IOS_TARGET" = "16.3" ]; then
             for sdk in iphoneos iphonesimulator; do
-              python -m wheel tags --platform-tag "ios_15_0_arm64_$sdk" --remove wheelhouse/*ios_16_3_arm64_$sdk.whl
+              matches=(wheelhouse/*ios_16_3_arm64_${sdk}.whl)
+              if [ ! -e "${matches[0]}" ]; then
+                echo "Expected an ios_16_3 arm64_${sdk} wheel to retag; found:" >&2
+                ls -1 wheelhouse/ >&2 || true
+                exit 1
+              fi
+              python -m wheel tags --platform-tag "ios_15_0_arm64_${sdk}" --remove "${matches[@]}"
             done
           fi
         env:
