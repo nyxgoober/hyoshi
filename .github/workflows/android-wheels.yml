@@ -131,12 +131,24 @@ jobs:
       - name: cibuildwheel (iOS, CPython 3.13)
         if: matrix.platform == 'ios'
         run: |
-          pip install "cibuildwheel>=3.1"
-          cibuildwheel --platform ios --archs arm64_iphoneos,arm64_iphonesimulator --output-dir wheelhouse sdist/*.tar.gz
+          pip install "cibuildwheel>=3.1" wheel
+          # One run per SDK, because CMake needs to be told which one to use.
+          for sdk in iphoneos iphonesimulator; do
+            CIBW_ENVIRONMENT="IPHONEOS_DEPLOYMENT_TARGET=$IOS_TARGET CMAKE_ARGS='-DCMAKE_SYSTEM_NAME=iOS -DCMAKE_SYSTEM_PROCESSOR=arm64 -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_SYSROOT=$sdk -DCMAKE_OSX_DEPLOYMENT_TARGET=$IOS_TARGET -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH'" \
+              cibuildwheel --platform ios --archs "arm64_$sdk" --output-dir wheelhouse sdist/*.tar.gz
+          done
+          # serious_python asks pip for iOS 15.0 wheels, so relabel the 16.3 ones.
+          # Safe only because the app itself requires iOS 16.3 (see build.yml).
+          if [ "$IOS_TARGET" = "16.3" ]; then
+            for sdk in iphoneos iphonesimulator; do
+              python -m wheel tags --platform-tag "ios_15_0_arm64_$sdk" --remove wheelhouse/*ios_16_3_arm64_$sdk.whl
+            done
+          fi
         env:
           CIBW_BUILD: "cp313-ios_*"
           CIBW_XBUILD_TOOLS: "cmake ninja"
-          CIBW_ENVIRONMENT: "IPHONEOS_DEPLOYMENT_TARGET=15.0"
+          # std::to_chars for floats needs iOS 16.3.
+          IOS_TARGET: ${{ matrix.pkg == 'rg-converters' && '16.3' || '15.0' }}
 
       # Android does this later, in apply.py. iOS has no such step, so do it here.
       - name: Drop UnityPy's fmod_toolkit requirement (iOS)

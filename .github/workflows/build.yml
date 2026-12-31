@@ -206,10 +206,10 @@ jobs:
           for key in UIFileSharingEnabled LSSupportsOpeningDocumentsInPlace; do
             /usr/libexec/PlistBuddy -c "Add :$key bool true" ios/Runner/Info.plist
           done
-          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*/IPHONEOS_DEPLOYMENT_TARGET = 15.0/' ios/Runner.xcodeproj/project.pbxproj
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*/IPHONEOS_DEPLOYMENT_TARGET = 16.3/' ios/Runner.xcodeproj/project.pbxproj
           flutter build ios --config-only --no-codesign -t lib/main_ios.dart
           if [ -f ios/Podfile ]; then
-            sed -i '' "s/^# *platform :ios.*/platform :ios, '15.0'/" ios/Podfile
+            sed -i '' "s/^# *platform :ios.*/platform :ios, '16.3'/" ios/Podfile
           fi
 
       - name: Package Python
