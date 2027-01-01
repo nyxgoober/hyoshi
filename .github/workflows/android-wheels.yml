@@ -96,19 +96,19 @@ jobs:
                   f.write("\nif(ANDROID)\n  target_link_options(cricodecs PRIVATE -lpython${Python_VERSION_MAJOR}.${Python_VERSION_MINOR})\nendif()\n")
                   # serious_python packages iOS extensions as frameworks that Xcode links,
                   # so the binary must be MH_DYLIB (not MH_BUNDLE).
-                  f.write("\nif(IOS)\n  set_target_properties(cricodecs PROPERTIES BUNDLE FALSE SUFFIX .so)\n  target_link_options(cricodecs PRIVATE -dynamiclib -undefined dynamic_lookup)\nendif()\n")
+                  f.write("\nif(APPLE)\n  set_target_properties(cricodecs PROPERTIES BUNDLE FALSE SUFFIX .so)\n  target_link_options(cricodecs PRIVATE -dynamiclib -undefined dynamic_lookup)\nendif()\n")
           else:
               txt += "\nif(ANDROID)\n  target_link_options(_rg_converters PRIVATE -lpython${Python_VERSION_MAJOR}.${Python_VERSION_MINOR})\nendif()\n"
               # serious_python packages iOS extensions as frameworks that Xcode links,
               # so the binary must be MH_DYLIB (not MH_BUNDLE).
-              txt += "\nif(IOS)\n  set_target_properties(_rg_converters PROPERTIES BUNDLE FALSE SUFFIX .so)\n  target_link_options(_rg_converters PRIVATE -dynamiclib -undefined dynamic_lookup)\nendif()\n"
+              txt += "\nif(APPLE)\n  set_target_properties(_rg_converters PROPERTIES BUNDLE FALSE SUFFIX .so)\n  target_link_options(_rg_converters PRIVATE -dynamiclib -undefined dynamic_lookup)\nendif()\n"
 
           # CMake's Darwin.cmake sets the module link flags to -bundle, overriding -D values,
           # so set them in the project itself, before any module target is added.
           i = txt.index("project(")
           j = txt.index("\n", txt.index(")", i)) + 1
           txt = txt[:j] + (
-              "if(IOS)\n"
+              "if(APPLE)\n"
               "  foreach(lang C CXX)\n"
               "    set(CMAKE_SHARED_MODULE_CREATE_${lang}_FLAGS \"-dynamiclib -Wl,-headerpad_max_install_names\")\n"
               "  endforeach()\n"
