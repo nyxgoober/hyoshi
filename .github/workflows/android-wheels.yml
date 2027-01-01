@@ -94,8 +94,14 @@ jobs:
               # Android needs libpython linked.
               with open(root + "PyCriCodecs/CMakeLists.txt", "a") as f:
                   f.write("\nif(ANDROID)\n  target_link_options(cricodecs PRIVATE -lpython${Python_VERSION_MAJOR}.${Python_VERSION_MINOR})\nendif()\n")
+                  # serious_python packages iOS extensions as frameworks that Xcode links,
+                  # so the binary must be MH_DYLIB (not MH_BUNDLE).
+                  f.write("\nif(IOS)\n  set_target_properties(cricodecs PROPERTIES BUNDLE FALSE SUFFIX .so)\n  target_link_options(cricodecs PRIVATE -dynamiclib -undefined dynamic_lookup)\nendif()\n")
           else:
               txt += "\nif(ANDROID)\n  target_link_options(_rg_converters PRIVATE -lpython${Python_VERSION_MAJOR}.${Python_VERSION_MINOR})\nendif()\n"
+              # serious_python packages iOS extensions as frameworks that Xcode links,
+              # so the binary must be MH_DYLIB (not MH_BUNDLE).
+              txt += "\nif(IOS)\n  set_target_properties(_rg_converters PROPERTIES BUNDLE FALSE SUFFIX .so)\n  target_link_options(_rg_converters PRIVATE -dynamiclib -undefined dynamic_lookup)\nendif()\n"
 
           open(cm, "w").write(txt)
           name = os.path.basename(root.rstrip("/"))
@@ -140,7 +146,10 @@ jobs:
             sdk="${target##*_}"
             arch="${target%_*}"
             SDKROOT="$(xcrun --sdk "$sdk" --show-sdk-path)"
-            CMAKE_ARGS="-DCMAKE_OSX_SYSROOT=${SDKROOT} -DCMAKE_OSX_ARCHITECTURES=${arch} -DCMAKE_OSX_DEPLOYMENT_TARGET=${IOS_TARGET} -DPython_EXECUTABLE=${PYTHON_EXE} -DPython3_EXECUTABLE=${PYTHON_EXE} -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH"
+            # serious_python packages iOS extensions as frameworks linked by Xcode, so
+            # module binaries must be MH_DYLIB (not MH_BUNDLE). Override CMake's module
+            # link flags (-bundle) to produce dylibs.
+            CMAKE_ARGS="-DCMAKE_OSX_SYSROOT=${SDKROOT} -DCMAKE_OSX_ARCHITECTURES=${arch} -DCMAKE_OSX_DEPLOYMENT_TARGET=${IOS_TARGET} -DPython_EXECUTABLE=${PYTHON_EXE} -DPython3_EXECUTABLE=${PYTHON_EXE} -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH -DCMAKE_SHARED_MODULE_CREATE_C_FLAGS=-dynamiclib -DCMAKE_SHARED_MODULE_CREATE_CXX_FLAGS=-dynamiclib"
             CIBW_ENVIRONMENT="$(printf 'IPHONEOS_DEPLOYMENT_TARGET=%s CFLAGS=-miphoneos-version-min=%s CXXFLAGS=-miphoneos-version-min=%s CMAKE_ARGS="%s"' "$IOS_TARGET" "$IOS_TARGET" "$IOS_TARGET" "$CMAKE_ARGS")" \
               cibuildwheel --platform ios --archs "$target" --output-dir wheelhouse sdist/*.tar.gz
           done
