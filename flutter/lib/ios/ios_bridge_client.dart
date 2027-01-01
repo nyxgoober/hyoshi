@@ -12,7 +12,7 @@ import '../bridge/bridge_types.dart';
 /// loopback socket (`core/hyoshi/ios.py`). Same JSON lines as desktop, plus
 /// FFmpeg jobs that Python asks Dart to run.
 class IosBridgeClient implements BridgeClient {
-  final _progress = StreamController<String>.broadcast();
+  final _progress = StreamController<String>.broadcast(sync: true);
   final _pending = <int, Completer<Object?>>{};
   Socket? _socket;
   ServerSocket? _server;

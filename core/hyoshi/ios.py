@@ -84,7 +84,15 @@ class IosService(Service):
         return super().init(ffmpeg or os.path.abspath(__file__), bases, data_dir)
 
 
+def use_bundled_certificates() -> None:
+    """Python's OpenSSL cannot read the iOS trust store, so HTTPS needs certifi's CA bundle."""
+    import certifi
+
+    os.environ["SSL_CERT_FILE"] = certifi.where()
+
+
 def main() -> None:
+    use_bundled_certificates()
     port = int(os.environ["HYOSHI_PORT"])
     with socket.create_connection(("127.0.0.1", port), timeout=10) as sock:
         sock.settimeout(None)

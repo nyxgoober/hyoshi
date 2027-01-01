@@ -4,3 +4,5 @@ Pillow
 UnityPy==1.25.4
 rg-converters>=3.0.0
 cricodecs>=1.2.0
+# CA certificates: Python on iOS cannot find any by itself (see hyoshi/ios.py).
+certifi

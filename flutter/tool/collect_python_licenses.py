@@ -41,6 +41,7 @@ PACKAGES = [
     ("archspec", "Android and desktop", "https://github.com/archspec/archspec"),
     ("attrs", "Android and desktop", "https://www.attrs.org/"),
     ("fsspec", "Android and desktop", "https://github.com/fsspec/filesystem_spec"),
+    ("certifi", "iOS", "https://github.com/certifi/python-certifi"),
     ("imageio-ffmpeg", "desktop", "https://github.com/imageio/imageio-ffmpeg"),
 ]
 

@@ -6,6 +6,7 @@ const List<String> kPythonLicensePackages = <String>[
   'astc-encoder-py',
   'attrs',
   'brotli',
+  'certifi',
   'Chaquopy',
   'cricodecs',
   'etcpak',

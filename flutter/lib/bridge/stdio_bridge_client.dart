@@ -14,7 +14,7 @@ class StdioBridgeClient implements BridgeClient {
 
   final PythonRuntime Function() _resolve;
   final StreamController<String> _progress =
-      StreamController<String>.broadcast();
+      StreamController<String>.broadcast(sync: true);
   final Map<int, Completer<Object?>> _pending = <int, Completer<Object?>>{};
   final List<String> _stderrTail = <String>[];
   Process? _process;
