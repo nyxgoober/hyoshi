@@ -296,7 +296,7 @@ jobs:
   ios:
     name: ios
     needs: wheels
-    runs-on: [self-hosted, macOS]
+    runs-on: macos-latest
     permissions:
       contents: read
       id-token: write
@@ -328,9 +328,6 @@ jobs:
         with:
           channel: stable
           cache: true
-
-      - name: Add MacPorts to PATH
-        run: echo "/opt/local/bin" >> "$GITHUB_PATH"
 
       - name: Download iOS wheels
         uses: actions/download-artifact@v7

@@ -14,7 +14,7 @@ on:
 
 jobs:
   wheels:
-    runs-on: ${{ matrix.platform == 'ios' && 'self-hosted' || 'ubuntu-latest' }}
+    runs-on: ${{ matrix.platform == 'ios' && 'macos-latest' || 'ubuntu-latest' }}
     # build.yml needs this workflow, so an iOS failure must not block the Android app.
     continue-on-error: ${{ matrix.platform == 'ios' }}
     strategy:
@@ -137,14 +137,11 @@ jobs:
           CIBW_AUDIT_COMMAND: ""
           CIBW_ENVIRONMENT: ${{ matrix.pkg == 'cricodecs' && 'ANDROID_API_LEVEL=28' || '' }}
 
-      # MacPorts needs sudo to install, so cmake and ninja are installed on the runner by hand.
-      - name: Find MacPorts tools (iOS)
+      - name: Install build tools (iOS)
         if: matrix.platform == 'ios'
         run: |
-          export PATH="/opt/local/bin:$PATH"
-          echo "/opt/local/bin" >> "$GITHUB_PATH"
-          cmake --version
-          ninja --version
+          command -v cmake || brew install cmake
+          command -v ninja || brew install ninja
 
       - name: cibuildwheel (iOS, CPython 3.13)
         if: matrix.platform == 'ios'
