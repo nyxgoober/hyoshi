@@ -29,18 +29,18 @@ GPL3_ASSET = "third_party/mornye/COPYING"  # already bundled; appended instead o
 # (distribution, where it is bundled, home page). Order is the order shown to nobody:
 # the page sorts by name.
 PACKAGES = [
-    ("UnityPy", "Android and desktop", "https://github.com/K0lb3/UnityPy"),
-    ("tpk_ar", "Android and desktop", "https://github.com/K0lb3/tpk_ar"),
-    ("texture2ddecoder", "Android and desktop", "https://github.com/K0lb3/texture2ddecoder"),
-    ("etcpak", "Android and desktop", "https://github.com/K0lb3/etcpak"),
-    ("astc-encoder-py", "Android and desktop", "https://github.com/K0lb3/astc-encoder-py"),
-    ("brotli", "Android and desktop", "https://github.com/google/brotli"),
-    ("lz4", "Android and desktop", "https://github.com/python-lz4/python-lz4"),
-    ("Pillow", "Android and desktop", "https://github.com/python-pillow/Pillow"),
-    ("rg-converters", "Android and desktop", "https://pypi.org/project/rg-converters/"),
-    ("archspec", "Android and desktop", "https://github.com/archspec/archspec"),
-    ("attrs", "Android and desktop", "https://www.attrs.org/"),
-    ("fsspec", "Android and desktop", "https://github.com/fsspec/filesystem_spec"),
+    ("UnityPy", "Android, iOS and desktop", "https://github.com/K0lb3/UnityPy"),
+    ("tpk_ar", "Android, iOS and desktop", "https://github.com/K0lb3/tpk_ar"),
+    ("texture2ddecoder", "Android, iOS and desktop", "https://github.com/K0lb3/texture2ddecoder"),
+    ("etcpak", "Android, iOS and desktop", "https://github.com/K0lb3/etcpak"),
+    ("astc-encoder-py", "Android, iOS and desktop", "https://github.com/K0lb3/astc-encoder-py"),
+    ("brotli", "Android, iOS and desktop", "https://github.com/google/brotli"),
+    ("lz4", "Android, iOS and desktop", "https://github.com/python-lz4/python-lz4"),
+    ("Pillow", "Android, iOS and desktop", "https://github.com/python-pillow/Pillow"),
+    ("rg-converters", "Android, iOS and desktop", "https://pypi.org/project/rg-converters/"),
+    ("archspec", "Android, iOS and desktop", "https://github.com/archspec/archspec"),
+    ("attrs", "Android, iOS and desktop", "https://www.attrs.org/"),
+    ("fsspec", "Android, iOS and desktop", "https://github.com/fsspec/filesystem_spec"),
     ("certifi", "iOS", "https://github.com/certifi/python-certifi"),
     ("imageio-ffmpeg", "desktop", "https://github.com/imageio/imageio-ffmpeg"),
 ]
@@ -86,8 +86,8 @@ def static_entries() -> list[dict]:
     agpl = fetch(f"{RAW}/UnknownSekai/GridlessSekai6/HEAD/LICENSE").strip()
     return [
         {"packages": ["Python (CPython)"], "text":
-            "CPython 3.13\nhttps://www.python.org/\nBundled in: Android builds (inside Chaquopy) "
-            f"and desktop builds (python-build-standalone).\n\n{cpython}\n"},
+            "CPython 3.13\nhttps://www.python.org/\nBundled in: Android builds (inside Chaquopy), "
+            f"iOS builds (through serious_python) and desktop builds (python-build-standalone).\n\n{cpython}\n"},
         {"packages": ["python-build-standalone"], "text":
             "python-build-standalone\nhttps://github.com/astral-sh/python-build-standalone\n"
             "Bundled in: desktop builds.\n\nThe desktop app ships a relocatable CPython built by this "
@@ -121,6 +121,8 @@ def static_entries() -> list[dict]:
             "distributes, configured with --enable-gpl --enable-version3. It is therefore under the "
             "GNU General Public License v3 or later (text below). Source: https://ffmpeg.org/ and "
             "the build recipes linked from https://github.com/imageio/imageio-ffmpeg.\n"},
+        {"packages": ["FFmpeg (iOS)"], "append": [GPL3_ASSET], "text":
+            "FFmpeg, x264, x265, xvidcore, vid.stab and the libraries beside them\nhttps://ffmpeg.org/\nBundled in: iOS builds (through ffmpeg_kit_flutter_new, Full GPL variant).\n\nThe combined work is under the GNU General Public License v3 (text below). Source and build recipes: https://ffmpeg.org/ and https://github.com/sk3llo/ffmpeg_kit_flutter.\n"},
         {"packages": ["GridlessSekai6 builder"], "text":
             "GridlessSekai6 custom chart builder\nhttps://github.com/UnknownSekai/GridlessSekai6\n"
             "Bundled in: all builds.\n\ncharts.py, encode.py, deps.py, untitledcharts.py, ccarchive.py "

@@ -85,15 +85,15 @@ Environment overrides read by the desktop core: `HYOSHI_PYTHON`, `HYOSHI_CORE` (
 | 3 | Flutter mobile shell: glass nav, Files/Metadata/Convert/Import/Settings pages | Done |
 | 4 | Wire bridge: desktop stdio, Android Chaquopy | Done (Android untested on a device) |
 | 5 | Progress sheet, validation UI, import, about page | Todo |
-| 6 | CI/packaging for desktop + Android; iOS gated on wheels + PyAV runner | Desktop and Android done; release/signing workflow todo |
+| 6 | CI/packaging for desktop + Android; iOS | Desktop and Android done; iOS builds an unsigned IPA |
 
 ## CI
 
 - `analyze-flutter.yml`: `flutter analyze` and `flutter test` on every push.
 - `test-core.yml`: the Python tests (including a real chart compile) on Linux and Windows.
-- `android-wheels.yml`: Android wheels, reusable.
+- `android-wheels.yml`: Android and iOS wheels, reusable.
 - `build.yml`: on pushes to `v4` (and manually) builds Android (debug-signed),
-  Windows and Linux dev artifacts, each carrying Python. No signing secrets, no release.
+  an unsigned iOS IPA, and Windows and Linux dev artifacts, each carrying Python. No signing secrets, no release.
 - `release.yml`: manual; the same builds, plus release versioning, signing, attestation and
   an optional GitHub Release.
 - `.github/actions/android-prepare` and `desktop-prepare` (toolchains + generated project)
@@ -102,9 +102,8 @@ Environment overrides read by the desktop core: `HYOSHI_PYTHON`, `HYOSHI_CORE` (
 
 ## Known constraints
 
-- iOS has no `fork`/`exec`: `_ff()` must become a `FfmpegRunner` implementation using
-  in-process libav bindings, and the niche wheels need mobile recipes. `FfmpegRunner` is
-  initialised by `Service.init` but `gs6_api` and upstream still call `subprocess` directly.
+- iOS has no `fork`/`exec`: Python runs in-process (serious_python) and asks Dart to run FFmpeg
+  through FFmpegKit (`core/hyoshi/ios.py`). Python uses `certifi` for HTTPS certificates.
 - `UnityPy` is pinned to 1.25.4 (both requirement files) because 1.25 needs `tpk_ar`; letting
   pip resolve it freely can downgrade to 1.7.43, which imports `tkinter`. CI runs
   `core/tools/patch_upstream.py` after `sync.sh` for the `ObjectReader` changes in 1.25.x.

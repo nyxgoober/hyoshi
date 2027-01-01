@@ -12,6 +12,7 @@ const List<String> kPythonLicensePackages = <String>[
   'etcpak',
   'FFmpeg (Android)',
   'FFmpeg (desktop)',
+  'FFmpeg (iOS)',
   'fsspec',
   'GridlessSekai6 builder',
   'imageio-ffmpeg',

@@ -73,6 +73,7 @@ final Map<String, LicenseGroup> _known = <String, LicenseGroup>{
   'Chaquopy': LicenseGroup.runtime,
   'FFmpeg (Android)': LicenseGroup.runtime,
   'FFmpeg (desktop)': LicenseGroup.runtime,
+  'FFmpeg (iOS)': LicenseGroup.runtime,
   'Python (CPython)': LicenseGroup.runtime,
   'python-build-standalone': LicenseGroup.runtime,
 };

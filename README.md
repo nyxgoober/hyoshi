@@ -13,7 +13,7 @@ License: AGPL-3.0
 
 It didn't go anywhere! Hyoshi is the successor for gs6builder-android.
 
-Hyoshi is gs6builder-android but cross-platform, written in Flutter. iOS support is on the roadmap and will be implemented but the time is not confirmed.
+Hyoshi is gs6builder-android but cross-platform, written in Flutter. On iOS, CI builds an unsigned IPA for sideloading.
 
 ## Building
 
@@ -26,6 +26,6 @@ cd flutter && flutter create --platforms=linux --org us.crafties --project-name 
 flutter run -d linux                                            # uses python3 from PATH
 ```
 
-CI builds Android (Chaquopy), Windows and Linux (a bundled Python with prebuilt wheels); see
+CI builds Android (Chaquopy), iOS (serious_python), Windows and Linux (a bundled Python with prebuilt wheels); see
 `docs/ARCHITECTURE.md` for the layout and `flutter/android_overlay/README.md` for building the
 Android app locally.
