@@ -103,6 +103,18 @@ jobs:
               # so the binary must be MH_DYLIB (not MH_BUNDLE).
               txt += "\nif(IOS)\n  set_target_properties(_rg_converters PROPERTIES BUNDLE FALSE SUFFIX .so)\n  target_link_options(_rg_converters PRIVATE -dynamiclib -undefined dynamic_lookup)\nendif()\n"
 
+          # CMake's Darwin.cmake sets the module link flags to -bundle, overriding -D values,
+          # so set them in the project itself, before any module target is added.
+          i = txt.index("project(")
+          j = txt.index("\n", txt.index(")", i)) + 1
+          txt = txt[:j] + (
+              "if(IOS)\n"
+              "  foreach(lang C CXX)\n"
+              "    set(CMAKE_SHARED_MODULE_CREATE_${lang}_FLAGS \"-dynamiclib -Wl,-headerpad_max_install_names\")\n"
+              "  endforeach()\n"
+              "endif()\n"
+          ) + txt[j:]
+
           open(cm, "w").write(txt)
           name = os.path.basename(root.rstrip("/"))
 
@@ -176,6 +188,21 @@ jobs:
           # Build against iOS 16.3 (the app's minimum; also required by std::to_chars/std::format).
           # Wheels are retagged to 15.0 below for serious_python's pip resolver.
           IOS_TARGET: "16.3"
+
+      # Xcode cannot link MH_BUNDLE binaries, so fail here rather than in the app build.
+      - name: Check Mach-O file types (iOS)
+        if: matrix.platform == 'ios' && (matrix.pkg == 'cricodecs' || matrix.pkg == 'rg-converters')
+        run: |
+          for w in wheelhouse/*.whl; do
+            d="$(mktemp -d)"
+            unzip -q "$w" -d "$d"
+            out="$(find "$d" -name '*.so' -exec otool -hv {} +)"
+            echo "$out"
+            if [ -z "$out" ] || grep -qw BUNDLE <<<"$out"; then
+              echo "Bad or missing extension binary in $w" >&2
+              exit 1
+            fi
+          done
 
       # Android does this later, in apply.py. iOS has no such step, so do it here.
       - name: Drop UnityPy's fmod_toolkit requirement (iOS)
