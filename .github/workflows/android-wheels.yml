@@ -1,6 +1,6 @@
 name: Mobile wheels
 
-# Builds the native Python packages for Android and iOS (CPython 3.13, arm64) from PyPI sdists.
+# Builds the native Python packages for Android and iOS (CPython 3.13; Android arm64, iOS arm64 and x86_64 simulator) from PyPI sdists.
 # The Android ones are
 # which is what Chaquopy installs into the app. Nothing here is specific to Hyoshi's UI:
 # build.yml and release.yml call this and feed the artifacts to the Gradle build.
@@ -133,28 +133,32 @@ jobs:
         run: |
           pip install "cibuildwheel>=3.1" wheel
           PYTHON_EXE="$(python3 -c 'import sys; print(sys.executable)')"
-          # One run per SDK, because CMake needs to be told which one to use.
-          for sdk in iphoneos iphonesimulator; do
+          # One run per target, because CMake needs to be told the SDK and architecture.
+          # serious_python installs all three, so the x86_64 simulator needs wheels too.
+          TARGETS="arm64_iphoneos arm64_iphonesimulator x86_64_iphonesimulator"
+          for target in $TARGETS; do
+            sdk="${target##*_}"
+            arch="${target%_*}"
             SDKROOT="$(xcrun --sdk "$sdk" --show-sdk-path)"
-            CMAKE_ARGS="-DCMAKE_OSX_SYSROOT=${SDKROOT} -DCMAKE_OSX_DEPLOYMENT_TARGET=${IOS_TARGET} -DPython_EXECUTABLE=${PYTHON_EXE} -DPython3_EXECUTABLE=${PYTHON_EXE} -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH"
+            CMAKE_ARGS="-DCMAKE_OSX_SYSROOT=${SDKROOT} -DCMAKE_OSX_ARCHITECTURES=${arch} -DCMAKE_OSX_DEPLOYMENT_TARGET=${IOS_TARGET} -DPython_EXECUTABLE=${PYTHON_EXE} -DPython3_EXECUTABLE=${PYTHON_EXE} -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH"
             CIBW_ENVIRONMENT="$(printf 'IPHONEOS_DEPLOYMENT_TARGET=%s CFLAGS=-miphoneos-version-min=%s CXXFLAGS=-miphoneos-version-min=%s CMAKE_ARGS="%s"' "$IOS_TARGET" "$IOS_TARGET" "$IOS_TARGET" "$CMAKE_ARGS")" \
-              cibuildwheel --platform ios --archs "arm64_${sdk}" --output-dir wheelhouse sdist/*.tar.gz
+              cibuildwheel --platform ios --archs "$target" --output-dir wheelhouse sdist/*.tar.gz
           done
           # serious_python asks pip for iOS 15.0 wheels, so relabel the 16.3 ones.
           # Safe only because the app itself requires iOS 16.3 (see build.yml).
           if [ "$IOS_TARGET" = "16.3" ]; then
-            for sdk in iphoneos iphonesimulator; do
-              matches=(wheelhouse/*ios_16_3_arm64_${sdk}.whl)
+            for target in $TARGETS; do
+              matches=(wheelhouse/*ios_16_3_${target}.whl)
               if [ ! -e "${matches[0]}" ]; then
                 # Fall back if cibuildwheel tagged with a different min version.
-                matches=(wheelhouse/*ios_*_arm64_${sdk}.whl)
+                matches=(wheelhouse/*ios_*_${target}.whl)
               fi
               if [ ! -e "${matches[0]}" ]; then
-                echo "Expected an arm64_${sdk} wheel to retag; found:" >&2
+                echo "Expected an ${target} wheel to retag; found:" >&2
                 ls -1 wheelhouse/ >&2 || true
                 exit 1
               fi
-              python -m wheel tags --platform-tag "ios_15_0_arm64_${sdk}" --remove "${matches[@]}"
+              python -m wheel tags --platform-tag "ios_15_0_${target}" --remove "${matches[@]}"
             done
           fi
         env:
